@@ -13,3 +13,6 @@ Thumbs.db
 
 # === 日志 ===
 *.log
+
+# === SmartTomcat (IDEA 插件运行时配置，非源码) ===
+.smarttomcat/

@@ -71,25 +71,25 @@ db.password=
 
 ```bash
 mvn clean package
-# 产物：target/teamplat.war
+# 产物：target/game-team-platform.war
 ```
 
 > 使用 JDK 11（`--release 11`）编译；Maven 3.8+。
 
 ### 4. 部署到 Tomcat 9
 
-把 `target/teamplat.war` 复制到 Tomcat 9 的 `webapps/` 目录，启动 Tomcat：
+把 `target/game-team-platform.war` 复制到 Tomcat 9 的 `webapps/` 目录，启动 Tomcat：
 
 ```bash
-copy target\teamplat.war %CATALINA_HOME%\webapps\
+copy target\game-team-platform.war %CATALINA_HOME%\webapps\
 %CATALINA_HOME%\bin\startup.bat
 ```
 
 ### 5. 访问
 
-浏览器打开 **`http://localhost:8080/teamplat/`**
+浏览器打开 **`http://localhost:8080/game-team-platform/`**
 
-页面路由：`/teamplat/team`、`/teamplat/member`、`/teamplat/tournament`、`/teamplat/registration`。
+页面路由：`/game-team-platform/team`、`/game-team-platform/member`、`/game-team-platform/tournament`、`/game-team-platform/registration`。
 列表/详情由 JSP + JSTL 服务端渲染；新增/编辑/删除/报名/审核通过 fetch 调用 `/api/**` 接口。
 
 ## 接口清单

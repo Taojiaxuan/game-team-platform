@@ -95,7 +95,7 @@
     </dependencies>
 
     <build>
-        <finalName>teamplat</finalName>
+        <finalName>game-team-platform</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
