@@ -1,70 +1,55 @@
 package com.gameteam.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.gameteam.common.BusinessException;
-import com.gameteam.entity.Registration;
+import com.gameteam.dao.TournamentDao;
 import com.gameteam.entity.Tournament;
-import com.gameteam.mapper.RegistrationMapper;
-import com.gameteam.mapper.TournamentMapper;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Service
-@RequiredArgsConstructor
+/**
+ * 赛事业务逻辑（JDBC 实现，无 Spring）。
+ */
 public class TournamentService {
 
-    private final TournamentMapper tournamentMapper;
-    private final RegistrationMapper registrationMapper;
+    private final TournamentDao tournamentDao = new TournamentDao();
 
-    /** 赛事列表，可按状态筛选 */
+    /** 赛事列表，可按状态筛选。 */
     public List<Tournament> list(Integer status) {
-        LambdaQueryWrapper<Tournament> wrapper = new LambdaQueryWrapper<Tournament>()
-                .orderByDesc(Tournament::getCreateTime);
-        if (status != null) {
-            wrapper.eq(Tournament::getStatus, status);
-        }
-        return tournamentMapper.selectList(wrapper);
+        return tournamentDao.list(status);
     }
 
     public Tournament get(Long id) {
-        Tournament tournament = tournamentMapper.selectById(id);
+        Tournament tournament = tournamentDao.getById(id);
         if (tournament == null) {
             throw new BusinessException("赛事不存在");
         }
         return tournament;
     }
 
-    @Transactional
     public Tournament create(Tournament tournament) {
         validate(tournament);
         tournament.setId(null);
         tournament.setCreateTime(LocalDateTime.now());
-        tournamentMapper.insert(tournament);
+        tournamentDao.insert(tournament);
         return tournament;
     }
 
-    @Transactional
     public Tournament update(Tournament tournament) {
-        if (tournament.getId() == null || tournamentMapper.selectById(tournament.getId()) == null) {
+        if (tournament.getId() == null || tournamentDao.getById(tournament.getId()) == null) {
             throw new BusinessException("赛事不存在");
         }
         validate(tournament);
-        tournamentMapper.updateById(tournament);
-        return tournamentMapper.selectById(tournament.getId());
+        tournamentDao.update(tournament);
+        return tournamentDao.getById(tournament.getId());
     }
 
-    /** 删除赛事，同时删除其报名记录 */
-    @Transactional
+    /** 删除赛事，同时删除其报名记录。 */
     public void delete(Long id) {
-        if (tournamentMapper.selectById(id) == null) {
+        if (tournamentDao.getById(id) == null) {
             throw new BusinessException("赛事不存在");
         }
-        registrationMapper.delete(new LambdaQueryWrapper<Registration>().eq(Registration::getTournamentId, id));
-        tournamentMapper.deleteById(id);
+        tournamentDao.deleteCascade(id);
     }
 
     private void validate(Tournament t) {
