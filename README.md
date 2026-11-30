@@ -1,14 +1,19 @@
 # 游戏战队与赛事报名平台
 
-一个基于 Spring Boot 的游戏战队与赛事报名管理系统，围绕 **战队（Team）/ 队员（Member）/ 赛事（Tournament）/ 报名（Registration）** 四个核心实体，提供完整的增删改查与报名审核流程。
+一个基于 **Java EE 8（`javax.servlet`）+ JSP/JSTL + JDBC** 的游戏战队与赛事报名管理系统，围绕 **战队（Team）/ 队员（Member）/ 赛事（Tournament）/ 报名（Registration）** 四个核心实体，提供完整的增删改查与报名审核流程。
+
+> 本项目使用 Java EE 8（`javax.*`），运行于 **Tomcat 9**，未使用 JakartaEE（`jakarta.*`），未使用 Tomcat 10+。
 
 ## 技术栈
 
 | 层 | 技术 |
 | --- | --- |
-| 后端 | Spring Boot 3.2 · MyBatis-Plus 3.5 · MySQL 8 |
-| 前端 | 原生 HTML + CSS + JavaScript（无构建，单文件） |
-| 其它 | Lombok · Jackson（统一时间格式） |
+| 容器 | Tomcat 9 · WAR 包部署 |
+| Web 层 | Servlet 4.0（`javax.servlet.*`）+ `@WebServlet` |
+| 视图层 | JSP + JSTL 1.2 + EL（服务端渲染） |
+| 数据访问 | 原生 JDBC + `PreparedStatement`（`try-with-resources` 管理资源） |
+| 数据库 | MySQL 8 |
+| 其它 | Gson（JSON）· Lombok · JDK 11 · Maven |
 
 ## 功能清单
 
@@ -21,20 +26,23 @@
 
 ```
 campus_lost_platform
-├── pom.xml
+├── pom.xml                              # war 打包，javax.servlet/jsp/jstl + mysql + gson
 ├── src/main/java/com/gameteam
-│   ├── GameTeamApplication.java      # 启动类
-│   ├── config/                       # CORS / Jackson 配置
-│   ├── common/                       # 统一返回、异常处理
-│   ├── entity/                       # Team / Member / Tournament / Registration
-│   ├── mapper/                       # MyBatis-Plus Mapper
-│   ├── service/                      # 业务逻辑（含报名校验规则）
-│   ├── controller/                   # REST 接口
-│   └── vo/                           # TeamVO / RegistrationVO
+│   ├── web/                             # Servlet：PageServlet（页面）+ 4 个 /api/* 接口 + BaseServlet
+│   ├── service/                         # 业务逻辑（含报名校验规则）
+│   ├── dao/                             # JDBC 数据访问（Team/Member/Tournament/Registration）
+│   ├── entity/                          # 实体
+│   ├── vo/                              # TeamVO / RegistrationVO
+│   ├── util/                            # DBUtil（连接）/ JsonUtil（Gson 时间格式）
+│   └── common/                          # Result 统一返回 / BusinessException
 ├── src/main/resources
-│   ├── application.yml               # 数据源等配置
-│   └── sql/init.sql                  # 建库建表 + 种子数据
-└── frontend/index.html               # 前端单页（直接浏览器打开）
+│   ├── db.properties                    # 数据库连接配置（可用环境变量覆盖）
+│   └── sql/init.sql                     # 建库建表 + 种子数据
+└── src/main/webapp/WEB-INF
+    ├── web.xml
+    └── jsp/                             # 服务端渲染页面
+        ├── common/                      # header.jsp（样式/导航/公共 JS）/ footer.jsp
+        └── index / team / member / tournament / registration .jsp
 ```
 
 ## 快速开始
@@ -45,34 +53,44 @@ campus_lost_platform
 mysql -uroot -p < src/main/resources/sql/init.sql
 ```
 
-脚本会自动创建 `game_team` 库、四张表并写入演示数据（报名截止时间用相对时间，保证演示时始终有效）。
+脚本会创建 `game_team` 库、四张表并写入演示数据（含战队、队员、赛事与报名记录）。
 
-### 2. 修改数据库配置
+### 2. 配置数据库连接
 
-编辑 `src/main/resources/application.yml`，把用户名/密码改成你的：
+编辑 `src/main/resources/db.properties`：
 
-```yaml
-spring:
-  datasource:
-    username: root
-    password: root
+```properties
+db.url=jdbc:mysql://localhost:3306/game_team?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+db.user=root
+db.password=
 ```
 
-### 3. 启动后端
+也可用环境变量覆盖（优先级更高）：`DB_URL` / `DB_USER` / `DB_PWD`。
 
-在 IntelliJ IDEA 中直接运行 `GameTeamApplication`，或命令行：
+### 3. 构建 WAR
 
 ```bash
-mvn spring-boot:run
+mvn clean package
+# 产物：target/teamplat.war
 ```
 
-后端默认端口 `8080`。
+> 使用 JDK 11（`--release 11`）编译；Maven 3.8+。
 
-### 4. 打开前端
+### 4. 部署到 Tomcat 9
 
-直接用浏览器打开 `frontend/index.html`（无需部署），即可看到四个管理模块。
+把 `target/teamplat.war` 复制到 Tomcat 9 的 `webapps/` 目录，启动 Tomcat：
 
-> 前端请求地址写死为 `http://localhost:8080`，如后端端口不同请修改 `index.html` 顶部的 `BASE` 常量。
+```bash
+copy target\teamplat.war %CATALINA_HOME%\webapps\
+%CATALINA_HOME%\bin\startup.bat
+```
+
+### 5. 访问
+
+浏览器打开 **`http://localhost:8080/teamplat/`**
+
+页面路由：`/teamplat/team`、`/teamplat/member`、`/teamplat/tournament`、`/teamplat/registration`。
+列表/详情由 JSP + JSTL 服务端渲染；新增/编辑/删除/报名/审核通过 fetch 调用 `/api/**` 接口。
 
 ## 接口清单
 
@@ -84,10 +102,12 @@ mvn spring-boot:run
 | 战队 | PUT | `/api/team` | 更新战队 |
 | 战队 | DELETE | `/api/team/{id}` | 删除战队（级联） |
 | 队员 | GET | `/api/member/list?teamId=` | 队员列表（可按战队筛选） |
+| 队员 | GET | `/api/member/{id}` | 队员详情 |
 | 队员 | POST | `/api/member` | 新增队员 |
 | 队员 | PUT | `/api/member` | 更新队员 |
 | 队员 | DELETE | `/api/member/{id}` | 删除队员 |
 | 赛事 | GET | `/api/tournament/list?status=` | 赛事列表（可按状态筛选） |
+| 赛事 | GET | `/api/tournament/{id}` | 赛事详情 |
 | 赛事 | POST | `/api/tournament` | 新建赛事 |
 | 赛事 | PUT | `/api/tournament` | 更新赛事 |
 | 赛事 | DELETE | `/api/tournament/{id}` | 删除赛事（级联） |
@@ -96,7 +116,7 @@ mvn spring-boot:run
 | 报名 | PUT | `/api/registration/review/{id}?status=` | 审核（1 通过 / 2 拒绝） |
 | 报名 | DELETE | `/api/registration/{id}` | 删除报名记录 |
 
-所有接口统一返回 `{ code, message, data }` 结构，`code=200` 表示成功。
+所有接口统一返回 `{ code, message, data }` 结构，`code=200` 表示成功；业务校验失败返回 `code=400` 及中文提示。
 
 ## 报名业务规则
 

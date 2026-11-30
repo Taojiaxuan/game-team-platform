@@ -1,8 +1,5 @@
 package com.gameteam.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -11,10 +8,8 @@ import java.time.LocalDateTime;
  * 赛事
  */
 @Data
-@TableName("tournament")
 public class Tournament {
 
-    @TableId(type = IdType.AUTO)
     private Long id;
 
     /** 赛事名称 */
