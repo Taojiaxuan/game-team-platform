@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
  * 页面 Servlet：服务端渲染 JSP 列表页（对应原 PageController）。
  * 增删改由页面 JS 调用 /api/** 接口完成。
  */
-@WebServlet({"/", "/team", "/member", "/tournament", "/registration"})
+@WebServlet({"/", "/team", "/team/list", "/member", "/tournament", "/registration"})
 public class PageServlet extends HttpServlet {
 
     private final TeamService teamService = new TeamService();
@@ -34,7 +34,8 @@ public class PageServlet extends HttpServlet {
         String path = req.getServletPath();
         try {
             switch (path) {
-                case "/team": {
+                case "/team":
+                case "/team/list": {
                     req.setAttribute("teams", teamService.list());
                     req.getRequestDispatcher("/WEB-INF/jsp/team.jsp").forward(req, resp);
                     break;
