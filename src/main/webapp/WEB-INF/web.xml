@@ -6,5 +6,5 @@
 
     <display-name>game-team-platform</display-name>
 
-    <!-- 本项目使用 Java EE 8（javax.servlet.*），运行于 Tomcat 9；未使用 JakartaEE（jakarta.*）。 -->
+    <!-- 本项目使用 Java EE 8 的 javax 命名空间，运行于 Tomcat 9。 -->
 </web-app>
