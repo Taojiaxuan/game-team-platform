@@ -16,3 +16,6 @@ Thumbs.db
 
 # === SmartTomcat (IDEA 插件运行时配置，非源码) ===
 .smarttomcat/
+
+# === 本地部署配置（模板见 config/app.properties.example，勿提交真实密码） ===
+config/app.properties

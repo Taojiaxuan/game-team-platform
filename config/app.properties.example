@@ -1,0 +1,16 @@
+# =============================================================
+# game-team-platform 部署配置模板
+# 用法：
+#   1) 复制本文件为 config/app.properties 并填写真实值（勿提交密码）；
+#   2) 部署时通过环境变量注入（优先级最高，Tomcat 下写入 bin/setenv.bat）。
+# 生效优先级：环境变量 DB_URL/DB_USER/DB_PWD > classpath:db.properties 默认值
+# =============================================================
+
+# 数据库连接（注意：& 在 bat 脚本中需转义为 ^& 或整体用引号包住）
+DB_URL=jdbc:mysql://localhost:3306/game_team?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+
+# 数据库账号
+DB_USER=root
+
+# 数据库密码（请填写真实密码，不要提交到仓库）
+DB_PWD=请填写数据库密码
