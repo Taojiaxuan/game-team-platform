@@ -1,0 +1,41 @@
+# =============================================================
+# game-team-platform 一键启动编排：MySQL 8 + Tomcat 9 应用
+# 用法：先 mvn clean package -DskipTests 构建 WAR，再 docker compose up -d
+# 说明：编写者本机未安装 Docker Desktop，未做运行时验证；语法遵循 Compose 规范
+# =============================================================
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: gtp-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: game_team
+      TZ: Asia/Shanghai
+    volumes:
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - gtp-db-data:/var/lib/mysql
+    healthcheck:
+      # 数据库就绪后才允许应用启动，避免「启动顺序」导致的连接失败
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot123456"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "3306:3306"
+
+  app:
+    build: .
+    container_name: gtp-app
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_URL: "jdbc:mysql://mysql:3306/game_team?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true"
+      DB_USER: root
+      DB_PWD: root123456
+      TZ: Asia/Shanghai
+    ports:
+      - "8080:8080"
+
+volumes:
+  gtp-db-data:
