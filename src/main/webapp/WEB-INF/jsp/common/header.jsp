@@ -86,7 +86,12 @@
         <h1>🎮 游戏战队与赛事报名平台</h1>
         <div class="sub">战队 · 队员 · 赛事 · 报名 一站式管理</div>
     </div>
-    <div class="sub">JSP 服务端渲染</div>
+    <div class="sub">
+        <c:if test="${not empty sessionScope.loginUser}">
+            当前用户：<strong><c:out value="${sessionScope.loginUser}" /></strong> ·
+            <a href="${ctx}/logout" style="color:#fff;text-decoration:underline;">注销</a>
+        </c:if>
+    </div>
 </header>
 
 <nav>
